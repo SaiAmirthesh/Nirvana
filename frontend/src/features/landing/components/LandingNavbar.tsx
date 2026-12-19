@@ -55,17 +55,17 @@ export const LandingNavbar: React.FC = () => {
             Philosophy
           </button>
           <button
-            onClick={() => scrollTo('benchmarks-part1')}
+            onClick={() => scrollTo('telemetry')}
             className="hover:text-zinc-100 transition-colors cursor-pointer"
           >
-            Scenario
+            Telemetry
           </button>
         </nav>
 
         {/* Action Button & GitHub Link */}
         <div className="flex items-center gap-3">
           <a
-            href="https://github.com/Jaaiwanth/Nirvana"
+            href="https://github.com/SaiAmirthesh/Nirvana"
             target="_blank"
             rel="noopener noreferrer"
             className="p-2 rounded-lg bg-zinc-900/60 hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors cursor-pointer"

@@ -1,131 +1,272 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Cpu, Globe, GitBranch, Radio, ShieldCheck, Layers } from 'lucide-react';
+import { HudFrame, RevealBlock, StaggerGroup, StaggerItem, useLandingScroll } from './MotionPrimitives';
 
 const NODES_DATA = [
-  { code: '01_TRIAGE', name: 'Triage Node', latency: '280ms', desc: 'Groq LPU (Llama-3.3 70B) extracts raw text/audio into strict Zod schemas.' },
-  { code: '02_SPATIAL', name: 'Spatial Pruner', latency: '< 1ms', desc: 'Uber H3 Res-7 hex indexing prunes 500 units to top 5 candidates.' },
-  { code: '03_ROUTING', name: 'OSRM Routing', latency: '35ms', desc: 'Calculates physical street turns, duration, and GeoJSON road polylines.' },
-  { code: '04_DECISION', name: 'Decision Matrix', latency: '< 2ms', desc: '50% Capability + 35% ETA + 15% Speed composite utility scorer.' },
-  { code: '05_BRANCH', name: 'Contingency', latency: '15ms', desc: 'Autonomous cross-district fallback if primary units are committed.' },
-  { code: '06_COMMIT', name: 'Telemetry Hub', latency: '< 5ms', desc: 'Locks unit, records route, and broadcasts 2Hz SSE events.' },
+  {
+    code: '01_TRIAGE',
+    short: 'TRIAGE',
+    name: 'Triage Node',
+    latency: '280ms',
+    icon: Cpu,
+    desc: 'Groq LPU (Llama-3.3 70B) extracts raw text/audio into strict Zod schemas.',
+    payload: 'severity: CRITICAL | gear: [heavy_rescue, als]',
+  },
+  {
+    code: '02_SPATIAL',
+    short: 'H3-HEX',
+    name: 'Spatial Pruner',
+    latency: '< 1ms',
+    icon: Layers,
+    desc: 'Uber H3 Res-7 hex indexing prunes 500 units to top 5 candidates.',
+    payload: 'ring_k: 2 | pruned: 500 -> 5 units (0.8ms)',
+  },
+  {
+    code: '03_ROUTING',
+    short: 'OSRM',
+    name: 'OSRM Routing',
+    latency: '35ms',
+    icon: Globe,
+    desc: 'Calculates physical street turns, duration, and GeoJSON road polylines.',
+    payload: 'route_eta: 186s | turns: 14 | bridge_ok: true',
+  },
+  {
+    code: '04_DECISION',
+    short: 'MATRIX',
+    name: 'Decision Matrix',
+    latency: '< 2ms',
+    icon: ShieldCheck,
+    desc: '50% Capability + 35% ETA + 15% Speed composite utility scorer.',
+    payload: 'score: 0.964 | primary: UNIT_04 | backup: UNIT_11',
+  },
+  {
+    code: '05_BRANCH',
+    short: 'FALLBACK',
+    name: 'Contingency',
+    latency: '15ms',
+    icon: GitBranch,
+    desc: 'Autonomous cross-district fallback if primary units are committed.',
+    payload: 'mutual_aid: DISTRICT_B | reroute: active',
+  },
+  {
+    code: '06_COMMIT',
+    short: '2HZ SSE',
+    name: 'Telemetry Hub',
+    latency: '< 5ms',
+    icon: Radio,
+    desc: 'Locks unit, records route, and broadcasts 2Hz SSE events.',
+    payload: 'stream: /api/events | interval: 500ms',
+  },
+];
+
+const GRAPH_POSITIONS = [
+  { x: 54, y: 92 },
+  { x: 144, y: 92 },
+  { x: 234, y: 92 },
+  { x: 324, y: 92 },
+  { x: 279, y: 196 }, // 05_BRANCH fallback loop below
+  { x: 426, y: 92 },
 ];
 
 export const ArchitectureSection: React.FC = () => {
+  const [activeIdx, setActiveIdx] = useState<number>(0);
+  const scrollRoot = useLandingScroll();
+  const activeNode = NODES_DATA[activeIdx];
+
   return (
     <section
       id="architecture"
       className="w-screen h-screen snap-start snap-always shrink-0 flex flex-col justify-center border-0 bg-[#07080c] select-none overflow-hidden"
     >
-      <div className="max-w-7xl w-full mx-auto px-6 sm:px-12 flex flex-col lg:flex-row items-center justify-between gap-8">
-        {/* LEFT COLUMN: Animated 6-Node LangGraph StateGraph SVG */}
-        <div className="w-full lg:w-1/2 flex items-center justify-center">
-          <div className="w-full max-w-lg p-4 rounded-2xl bg-zinc-950/70 border-0 shadow-2xl">
-            <div className="flex items-center justify-between text-[11px] font-mono text-zinc-400 mb-2">
-              <span className="text-sky-400 font-bold">LANGGRAPH STATEGRAPH TOPOLOGY</span>
-              <span>6 OBSERVABLE NODES</span>
-            </div>
-
-            <svg viewBox="0 0 520 280" className="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+      <div className="max-w-7xl w-full mx-auto px-6 sm:px-12 flex flex-col lg:flex-row items-center justify-between gap-10">
+        {/* LEFT COLUMN: Interactive 6-Node LangGraph StateGraph HUD */}
+        <RevealBlock direction="right" delay={0.08} className="w-full lg:w-1/2 flex items-center justify-center">
+          <HudFrame title="LangGraph StateGraph Topology" badge="6 Observable Nodes" accent="sky">
+            <svg viewBox="0 0 480 245" className="w-full h-auto overflow-visible" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <linearGradient id="edgeGlow" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#0284c7" />
-                  <stop offset="100%" stopColor="#38bdf8" />
-                </linearGradient>
-                <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-                  <feGaussianBlur stdDeviation="3" result="blur" />
+                <filter id="nodeGlow" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="4" result="blur" />
                   <feComposite in="SourceGraphic" in2="blur" operator="over" />
                 </filter>
+                <linearGradient id="pipeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#0284c7" />
+                  <stop offset="75%" stopColor="#38bdf8" />
+                  <stop offset="100%" stopColor="#10b981" />
+                </linearGradient>
               </defs>
 
-              {/* Main Directed Path Lines */}
-              <line x1="60" y1="80" x2="140" y2="80" stroke="#0284c7" strokeWidth="2" strokeDasharray="3 3" />
-              <line x1="180" y1="80" x2="260" y2="80" stroke="#0284c7" strokeWidth="2" strokeDasharray="3 3" />
-              <line x1="300" y1="80" x2="380" y2="80" stroke="#0284c7" strokeWidth="2" strokeDasharray="3 3" />
-              <line x1="420" y1="80" x2="470" y2="80" stroke="#10b981" strokeWidth="2.5" />
+              {/* Subtle Blueprint Grid */}
+              <pattern id="archGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#18181b" strokeWidth="0.7" />
+              </pattern>
+              <rect width="480" height="245" rx="8" fill="url(#archGrid)" opacity="0.7" />
 
-              {/* Branching Loop Line (Exhaustion Fallback) */}
-              <path d="M 400 100 L 400 170 Q 400 200 370 200 L 290 200 Q 270 200 270 170 L 270 100" fill="none" stroke="#f59e0b" strokeWidth="2" strokeDasharray="4 4">
-                <animate attributeName="stroke-dashoffset" from="100" to="0" dur="5s" repeatCount="indefinite" />
-              </path>
+              {/* Main DAG Path */}
+              <motion.path
+                d="M 54 92 L 426 92"
+                fill="none"
+                stroke="url(#pipeGrad)"
+                strokeWidth="2.5"
+                strokeDasharray="5 4"
+                initial={{ pathLength: 0, opacity: 0.3 }}
+                whileInView={{ pathLength: 1, opacity: 0.9 }}
+                viewport={{ root: scrollRoot, once: false, amount: 0.3 }}
+                transition={{ duration: 0.9, ease: 'easeOut' }}
+              />
 
-              {/* Animated Glowing Packet Flow */}
-              <circle r="4" fill="#38bdf8" filter="url(#glow)">
-                <animateMotion path="M 60 80 L 160 80 L 280 80 L 400 80 L 470 80" dur="3s" repeatCount="indefinite" />
+              {/* Contingency Loop Path (04 -> 05 -> 03) */}
+              <motion.path
+                d="M 324 114 L 324 176 Q 324 196 304 196 L 254 196 Q 234 196 234 176 L 234 114"
+                fill="none"
+                stroke="#f59e0b"
+                strokeWidth="1.8"
+                strokeDasharray="4 4"
+                initial={{ pathLength: 0, opacity: 0.2 }}
+                whileInView={{ pathLength: 1, opacity: 0.75 }}
+                viewport={{ root: scrollRoot, once: false, amount: 0.3 }}
+                transition={{ duration: 1.1, delay: 0.2, ease: 'easeOut' }}
+              />
+
+              {/* Animated Data Packet */}
+              <circle r="4.5" fill="#38bdf8" filter="url(#nodeGlow)">
+                <animateMotion path="M 54 92 L 426 92" dur="2.6s" repeatCount="indefinite" />
               </circle>
 
-              {/* NODE 1: Triage */}
-              <g transform="translate(60, 80)">
-                <circle r="22" fill="#0c4a6e" stroke="#0284c7" strokeWidth="2" />
-                <text y="4" fill="#e0f2fe" fontSize="9" fontWeight="bold" textAnchor="middle" fontFamily="monospace">TRIAGE</text>
-                <text y="36" fill="#7dd3fc" fontSize="8" textAnchor="middle" fontFamily="monospace">280ms</text>
-              </g>
+              {/* Interactive Nodes */}
+              {NODES_DATA.map((node, idx) => {
+                const pos = GRAPH_POSITIONS[idx];
+                const isSelected = activeIdx === idx;
+                const isCommit = idx === 5;
+                const isBranch = idx === 4;
+                const strokeColor = isCommit ? '#10b981' : isBranch ? '#f59e0b' : '#38bdf8';
+                const fillColor = isCommit ? '#064e3b' : isBranch ? '#451a03' : '#0c4a6e';
 
-              {/* NODE 2: Spatial */}
-              <g transform="translate(160, 80)">
-                <circle r="22" fill="#0c4a6e" stroke="#0284c7" strokeWidth="2" />
-                <text y="4" fill="#e0f2fe" fontSize="9" fontWeight="bold" textAnchor="middle" fontFamily="monospace">H3-HEX</text>
-                <text y="36" fill="#7dd3fc" fontSize="8" textAnchor="middle" fontFamily="monospace">&lt;1ms</text>
-              </g>
+                return (
+                  <g
+                    key={node.code}
+                    transform={`translate(${pos.x}, ${pos.y})`}
+                    onClick={() => setActiveIdx(idx)}
+                    onMouseEnter={() => setActiveIdx(idx)}
+                    className="cursor-pointer"
+                  >
+                    {isSelected && (
+                      <circle
+                        r="31"
+                        fill="none"
+                        stroke={strokeColor}
+                        strokeWidth="1.5"
+                        strokeDasharray="3 3"
+                        opacity="0.8"
+                      >
+                        <animateTransform
+                          attributeName="transform"
+                          type="rotate"
+                          from="0 0 0"
+                          to="360 0 0"
+                          dur="8s"
+                          repeatCount="indefinite"
+                        />
+                      </circle>
+                    )}
 
-              {/* NODE 3: Routing */}
-              <g transform="translate(280, 80)">
-                <circle r="22" fill="#0c4a6e" stroke="#0284c7" strokeWidth="2" />
-                <text y="4" fill="#e0f2fe" fontSize="9" fontWeight="bold" textAnchor="middle" fontFamily="monospace">OSRM</text>
-                <text y="36" fill="#7dd3fc" fontSize="8" textAnchor="middle" fontFamily="monospace">35ms</text>
-              </g>
-
-              {/* NODE 4: Decision */}
-              <g transform="translate(400, 80)">
-                <circle r="22" fill="#0c4a6e" stroke="#0284c7" strokeWidth="2" />
-                <text y="4" fill="#e0f2fe" fontSize="9" fontWeight="bold" textAnchor="middle" fontFamily="monospace">MATRIX</text>
-                <text y="36" fill="#7dd3fc" fontSize="8" textAnchor="middle" fontFamily="monospace">&lt;2ms</text>
-              </g>
-
-              {/* NODE 6: Commit & Telemetry */}
-              <g transform="translate(480, 80)">
-                <circle r="20" fill="#064e3b" stroke="#10b981" strokeWidth="2" />
-                <text y="4" fill="#a7f3d0" fontSize="8" fontWeight="bold" textAnchor="middle" fontFamily="monospace">COMMIT</text>
-                <text y="34" fill="#34d399" fontSize="8" textAnchor="middle" fontFamily="monospace">2Hz SSE</text>
-              </g>
-
-              {/* NODE 5: Contingency Fallback (Below) */}
-              <g transform="translate(330, 200)">
-                <rect x="-60" y="-16" width="120" height="32" rx="6" fill="#451a03" stroke="#d97706" strokeWidth="1.5" />
-                <text y="4" fill="#fde68a" fontSize="9" fontWeight="bold" textAnchor="middle" fontFamily="monospace">05_CONTINGENCY</text>
-                <text y="30" fill="#fbbf24" fontSize="8" textAnchor="middle" fontFamily="monospace">Exhaustion Fallback Loop</text>
-              </g>
+                    <circle
+                      r={isBranch ? 22 : 24}
+                      fill={fillColor}
+                      stroke={strokeColor}
+                      strokeWidth={isSelected ? 2.5 : 1.5}
+                      filter={isSelected ? 'url(#nodeGlow)' : undefined}
+                    />
+                    <text
+                      y="3"
+                      fill="#f8fafc"
+                      fontSize="8.5"
+                      fontWeight="bold"
+                      textAnchor="middle"
+                      fontFamily="monospace"
+                    >
+                      {node.short}
+                    </text>
+                    <text
+                      y={isBranch ? 36 : -32}
+                      fill={strokeColor}
+                      fontSize="8"
+                      fontWeight="bold"
+                      textAnchor="middle"
+                      fontFamily="monospace"
+                    >
+                      {node.latency}
+                    </text>
+                  </g>
+                );
+              })}
             </svg>
-          </div>
-        </div>
 
-        {/* RIGHT COLUMN: Section Header & 6 Compact Node Cards */}
-        <div className="w-full lg:w-1/2 flex flex-col justify-center text-left">
-          <span className="text-xs font-mono tracking-widest text-sky-400 uppercase">
-            AGENTIC WORKFLOW TOPOLOGY
-          </span>
-          <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white mt-1.5 leading-tight">
-            6-Node LangGraph StateGraph Architecture
-          </h2>
-          <p className="text-xs sm:text-sm text-zinc-400 mt-2 leading-relaxed max-w-xl">
-            Every emergency is processed through a deterministic DAG with typed Zod state boundaries, sub-millisecond pruning, and automated mutual-aid fallback.
-          </p>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-5">
-            {NODES_DATA.map((node) => (
-              <div
-                key={node.code}
-                className="p-2.5 rounded-xl bg-zinc-900/35 border-0 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between text-[10px] font-mono mb-1">
-                    <span className="text-sky-400 font-bold">{node.code}</span>
-                    <span className="text-emerald-400">{node.latency}</span>
-                  </div>
-                  <h4 className="text-xs font-bold text-white mb-0.5">{node.name}</h4>
-                  <p className="text-[10px] text-zinc-400 leading-snug">{node.desc}</p>
-                </div>
+            {/* Live Selected Node State Readout */}
+            <div className="mt-3 rounded-lg bg-zinc-900/80 border border-zinc-800/80 px-3 py-2 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-[10px] font-mono font-bold text-sky-400 shrink-0">
+                  {activeNode.code}
+                </span>
+                <span className="text-[10px] font-mono text-zinc-400 truncate">
+                  {activeNode.payload}
+                </span>
               </div>
-            ))}
-          </div>
+              <span className="text-[10px] font-mono text-emerald-400 shrink-0">
+                {activeNode.latency}
+              </span>
+            </div>
+          </HudFrame>
+        </RevealBlock>
+
+        {/* RIGHT COLUMN: Section Header & 6 Interactive Node Cards */}
+        <div className="w-full lg:w-1/2 flex flex-col justify-center text-left">
+          <RevealBlock direction="up" delay={0}>
+            <span className="text-xs font-mono tracking-widest text-sky-400 uppercase">
+              AGENTIC WORKFLOW TOPOLOGY
+            </span>
+          </RevealBlock>
+          <RevealBlock direction="up" delay={0.07}>
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white mt-1.5 leading-tight">
+              6-Node LangGraph StateGraph Architecture
+            </h2>
+          </RevealBlock>
+          <RevealBlock direction="up" delay={0.14}>
+            <p className="text-xs sm:text-sm text-zinc-400 mt-2 leading-relaxed max-w-xl">
+              Every emergency is processed through a deterministic DAG with typed Zod state boundaries, sub-millisecond pruning, and automated mutual-aid fallback.
+            </p>
+          </RevealBlock>
+
+          <StaggerGroup className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mt-5">
+            {NODES_DATA.map((node, idx) => {
+              const Icon = node.icon;
+              const isSelected = activeIdx === idx;
+              return (
+                <StaggerItem key={node.code}>
+                  <button
+                    type="button"
+                    onClick={() => setActiveIdx(idx)}
+                    onMouseEnter={() => setActiveIdx(idx)}
+                    className={`w-full h-full text-left p-3 rounded-xl transition-all duration-200 cursor-pointer border ${
+                      isSelected
+                        ? 'bg-sky-950/35 border-sky-500/40 shadow-[0_0_20px_-5px_rgba(56,189,248,0.25)]'
+                        : 'bg-zinc-900/40 border-zinc-800/60 hover:bg-zinc-900/70'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-[10px] font-mono mb-1.5">
+                      <span className="inline-flex items-center gap-1 text-sky-400 font-bold">
+                        <Icon className="h-3 w-3" />
+                        {node.code}
+                      </span>
+                      <span className="text-emerald-400">{node.latency}</span>
+                    </div>
+                    <h4 className="text-xs font-bold text-white mb-0.5">{node.name}</h4>
+                    <p className="text-[10px] text-zinc-400 leading-snug">{node.desc}</p>
+                  </button>
+                </StaggerItem>
+              );
+            })}
+          </StaggerGroup>
         </div>
       </div>
     </section>

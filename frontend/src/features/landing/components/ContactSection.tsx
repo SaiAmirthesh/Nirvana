@@ -1,5 +1,6 @@
 import React from 'react';
 import { ExternalLink, Mail, MessageSquare, Terminal, GitBranch, Star } from 'lucide-react';
+import { RevealBlock, StaggerGroup, StaggerItem } from './MotionPrimitives';
 
 const GithubIcon: React.FC<{ className?: string }> = ({ className = 'h-4 w-4' }) => (
   <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -16,42 +17,52 @@ export const ContactSection: React.FC = () => {
       <div className="max-w-7xl w-full mx-auto px-6 sm:px-12 flex flex-col lg:flex-row items-center justify-between gap-10">
         {/* LEFT COLUMN: Contact & Team Narrative */}
         <div className="w-full lg:w-1/2 flex flex-col justify-center text-left">
-          <span className="text-xs font-mono tracking-widest text-sky-400 uppercase">
-            OPEN SOURCE & COLLABORATION
-          </span>
-          <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white mt-1.5 leading-tight">
-            Connect with the NIRVANA Engineering Team
-          </h2>
-          <p className="text-xs sm:text-sm text-zinc-400 mt-2 leading-relaxed max-w-xl">
-            NIRVANA is built as an open-architecture emergency coordination system. We partner with municipal fire authorities, emergency services, and civic technologists to eliminate dispatch latency.
-          </p>
+          <RevealBlock direction="up" delay={0}>
+            <span className="text-xs font-mono tracking-widest text-sky-400 uppercase">
+              OPEN SOURCE &amp; COLLABORATION
+            </span>
+          </RevealBlock>
+          <RevealBlock direction="up" delay={0.07}>
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white mt-1.5 leading-tight">
+              Connect with the NIRVANA Engineering Team
+            </h2>
+          </RevealBlock>
+          <RevealBlock direction="up" delay={0.14}>
+            <p className="text-xs sm:text-sm text-zinc-400 mt-2.5 leading-relaxed max-w-xl">
+              NIRVANA is built as an open-architecture emergency coordination system. We partner with municipal fire authorities, emergency services, and civic technologists to eliminate dispatch latency.
+            </p>
+          </RevealBlock>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
-            <div className="p-3.5 rounded-xl bg-zinc-900/35 border-0 text-xs">
-              <div className="flex items-center gap-2 mb-1.5">
-                <Mail className="h-3.5 w-3.5 text-sky-400" />
-                <span className="font-mono text-zinc-200 font-bold">Municipal Inquiries</span>
+          <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
+            <StaggerItem>
+              <div className="p-4 rounded-xl bg-zinc-900/40 border border-zinc-800/70 text-xs h-full">
+                <div className="flex items-center gap-2 mb-1.5">
+                  <Mail className="h-3.5 w-3.5 text-sky-400" />
+                  <span className="font-mono text-zinc-100 font-bold">Municipal Inquiries</span>
+                </div>
+                <p className="text-[11px] text-zinc-400 leading-relaxed">
+                  Connect with our maintainers for live municipal CAD pilots, GIS map ingestion, and emergency district integrations.
+                </p>
               </div>
-              <p className="text-[11px] text-zinc-400 leading-snug">
-                Connect with our maintainers for live municipal CAD pilots, GIS map ingestion, and emergency district integrations.
-              </p>
-            </div>
+            </StaggerItem>
 
-            <div className="p-3.5 rounded-xl bg-zinc-900/35 border-0 text-xs">
-              <div className="flex items-center gap-2 mb-1.5">
-                <MessageSquare className="h-3.5 w-3.5 text-emerald-400" />
-                <span className="font-mono text-zinc-200 font-bold">Hackathon Demo & Pitch</span>
+            <StaggerItem>
+              <div className="p-4 rounded-xl bg-zinc-900/40 border border-zinc-800/70 text-xs h-full">
+                <div className="flex items-center gap-2 mb-1.5">
+                  <MessageSquare className="h-3.5 w-3.5 text-emerald-400" />
+                  <span className="font-mono text-zinc-100 font-bold">Hackathon Demo &amp; Pitch</span>
+                </div>
+                <p className="text-[11px] text-zinc-400 leading-relaxed">
+                  Review our complete pitch document, actor system boundaries, and 3-minute live presentation script in <code className="text-sky-300">PITCH.md</code>.
+                </p>
               </div>
-              <p className="text-[11px] text-zinc-400 leading-snug">
-                Review our complete pitch document, actor system boundaries, and 3-minute live presentation script in <code className="text-sky-300">PITCH.md</code>.
-              </p>
-            </div>
-          </div>
+            </StaggerItem>
+          </StaggerGroup>
         </div>
 
         {/* RIGHT COLUMN: GitHub Repository Showcase Card */}
-        <div className="w-full lg:w-1/2 flex items-center justify-center">
-          <div className="w-full max-w-lg p-6 rounded-2xl bg-zinc-950/75 border-0 shadow-2xl flex flex-col justify-between">
+        <RevealBlock direction="left" delay={0.12} className="w-full lg:w-1/2 flex items-center justify-center">
+          <div className="w-full max-w-lg p-6 rounded-2xl bg-zinc-950/85 backdrop-blur-xl border border-zinc-800/80 shadow-[0_24px_80px_-20px_rgba(0,0,0,0.85)] flex flex-col justify-between">
             <div>
               {/* Header */}
               <div className="flex items-center justify-between text-xs font-mono text-zinc-400 mb-4">
@@ -59,16 +70,16 @@ export const ContactSection: React.FC = () => {
                   <GithubIcon className="h-4 w-4 text-white" />
                   <span className="font-bold text-white">GitHub Repository</span>
                 </div>
-                <span className="text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded text-[10px]">
+                <span className="text-emerald-400 bg-emerald-950/60 border border-emerald-500/20 px-2 py-0.5 rounded text-[10px]">
                   OPEN SOURCE
                 </span>
               </div>
 
               {/* Repo Details */}
-              <div className="p-4 rounded-xl bg-zinc-900/40 border-0 mb-4">
+              <div className="p-4 rounded-xl bg-zinc-900/50 border border-zinc-800/60 mb-4">
                 <div className="flex items-center justify-between mb-1.5">
                   <span className="text-base font-bold font-mono text-sky-400">
-                    Jaaiwanth/Nirvana
+                    SaiAmirthesh/Nirvana
                   </span>
                   <div className="flex items-center gap-3 text-xs font-mono text-zinc-500">
                     <span className="flex items-center gap-1">
@@ -88,20 +99,20 @@ export const ContactSection: React.FC = () => {
 
                 {/* Tech Stack Pills */}
                 <div className="flex flex-wrap gap-1.5 mt-3 text-[10px] font-mono">
-                  <span className="px-2 py-0.5 rounded bg-zinc-800/60 text-zinc-300">TypeScript</span>
-                  <span className="px-2 py-0.5 rounded bg-zinc-800/60 text-zinc-300">LangGraph</span>
-                  <span className="px-2 py-0.5 rounded bg-zinc-800/60 text-zinc-300">Groq LPU</span>
-                  <span className="px-2 py-0.5 rounded bg-zinc-800/60 text-zinc-300">OSRM</span>
-                  <span className="px-2 py-0.5 rounded bg-zinc-800/60 text-zinc-300">MapCN</span>
-                  <span className="px-2 py-0.5 rounded bg-zinc-800/60 text-zinc-300">Tailwind v4</span>
+                  <span className="px-2 py-0.5 rounded bg-zinc-800/70 text-zinc-300">TypeScript</span>
+                  <span className="px-2 py-0.5 rounded bg-zinc-800/70 text-zinc-300">LangGraph</span>
+                  <span className="px-2 py-0.5 rounded bg-zinc-800/70 text-zinc-300">Groq LPU</span>
+                  <span className="px-2 py-0.5 rounded bg-zinc-800/70 text-zinc-300">OSRM</span>
+                  <span className="px-2 py-0.5 rounded bg-zinc-800/70 text-zinc-300">MapCN</span>
+                  <span className="px-2 py-0.5 rounded bg-zinc-800/70 text-zinc-300">Tailwind v4</span>
                 </div>
               </div>
 
               {/* Clone command snippet */}
-              <div className="flex items-center justify-between p-2.5 rounded-lg bg-zinc-900/70 border-0 text-xs font-mono text-zinc-400 mb-5">
+              <div className="flex items-center justify-between p-2.5 rounded-lg bg-zinc-900/70 border border-zinc-800/70 text-xs font-mono text-zinc-400 mb-5">
                 <div className="flex items-center gap-2 truncate">
                   <Terminal className="h-3.5 w-3.5 text-zinc-500 shrink-0" />
-                  <span className="truncate text-zinc-300">git clone https://github.com/Jaaiwanth/Nirvana.git</span>
+                  <span className="truncate text-zinc-300">git clone https://github.com/SaiAmirthesh/Nirvana.git</span>
                 </div>
               </div>
             </div>
@@ -112,7 +123,7 @@ export const ContactSection: React.FC = () => {
                 Released under MIT License
               </span>
               <a
-                href="https://github.com/Jaaiwanth/Nirvana"
+                href="https://github.com/SaiAmirthesh/Nirvana"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-white font-semibold text-xs transition-colors shadow-lg shadow-sky-500/20 cursor-pointer"
@@ -122,7 +133,7 @@ export const ContactSection: React.FC = () => {
               </a>
             </div>
           </div>
-        </div>
+        </RevealBlock>
       </div>
     </section>
   );

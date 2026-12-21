@@ -116,35 +116,23 @@ export const StaggerItem: React.FC<{
 interface HudFrameProps {
   title: string;
   badge: string;
-  accent?: 'sky' | 'emerald' | 'rose' | 'amber';
+  accent?: 'sky' | 'silver';
   children: React.ReactNode;
   className?: string;
 }
 
 const ACCENT_STYLES = {
   sky: {
-    dot: 'bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]',
+    dot: 'bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.85)]',
     title: 'text-sky-400',
-    glow: 'from-sky-500/10 via-transparent to-emerald-500/5',
-    corner: 'border-sky-500/40',
+    glow: 'from-sky-500/12 via-transparent to-slate-400/5',
+    corner: 'border-sky-400/45',
   },
-  emerald: {
-    dot: 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]',
-    title: 'text-emerald-400',
-    glow: 'from-emerald-500/10 via-transparent to-sky-500/5',
-    corner: 'border-emerald-500/40',
-  },
-  rose: {
-    dot: 'bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.8)]',
-    title: 'text-rose-400',
-    glow: 'from-rose-500/10 via-transparent to-sky-500/5',
-    corner: 'border-rose-500/40',
-  },
-  amber: {
-    dot: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]',
-    title: 'text-amber-400',
-    glow: 'from-amber-500/10 via-transparent to-sky-500/5',
-    corner: 'border-amber-500/40',
+  silver: {
+    dot: 'bg-slate-300 shadow-[0_0_8px_rgba(203,213,225,0.8)]',
+    title: 'text-slate-200',
+    glow: 'from-slate-300/10 via-transparent to-sky-500/10',
+    corner: 'border-slate-300/40',
   },
 };
 

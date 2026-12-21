@@ -49,7 +49,7 @@ export const ContactSection: React.FC = () => {
             <StaggerItem>
               <div className="p-4 rounded-xl bg-zinc-900/40 border border-zinc-800/70 text-xs h-full">
                 <div className="flex items-center gap-2 mb-1.5">
-                  <MessageSquare className="h-3.5 w-3.5 text-emerald-400" />
+                  <MessageSquare className="h-3.5 w-3.5 text-sky-400" />
                   <span className="font-mono text-zinc-100 font-bold">Hackathon Demo &amp; Pitch</span>
                 </div>
                 <p className="text-[11px] text-zinc-400 leading-relaxed">
@@ -70,7 +70,7 @@ export const ContactSection: React.FC = () => {
                   <GithubIcon className="h-4 w-4 text-white" />
                   <span className="font-bold text-white">GitHub Repository</span>
                 </div>
-                <span className="text-emerald-400 bg-emerald-950/60 border border-emerald-500/20 px-2 py-0.5 rounded text-[10px]">
+                <span className="text-sky-300 bg-sky-950/60 border border-sky-500/30 px-2 py-0.5 rounded text-[10px]">
                   OPEN SOURCE
                 </span>
               </div>
@@ -83,7 +83,7 @@ export const ContactSection: React.FC = () => {
                   </span>
                   <div className="flex items-center gap-3 text-xs font-mono text-zinc-500">
                     <span className="flex items-center gap-1">
-                      <Star className="h-3 w-3 text-amber-400 fill-current" />
+                      <Star className="h-3 w-3 text-slate-300 fill-current" />
                       <span>Main</span>
                     </span>
                     <span className="flex items-center gap-1">

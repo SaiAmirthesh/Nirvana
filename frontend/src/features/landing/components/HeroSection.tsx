@@ -34,19 +34,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onLaunchEOC }) => {
       {/* 2. Left-Aligned Content Container */}
       <div className="relative z-20 max-w-7xl w-full mx-auto px-6 sm:px-12 flex items-end justify-between gap-6 pointer-events-auto">
         <div className="flex flex-col justify-end text-left max-w-3xl">
-          {/* Live Telemetry Pill */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
-            className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-zinc-950/75 backdrop-blur-md border border-sky-500/30 mb-4"
-          >
-            <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
-            <span className="text-[11px] font-mono tracking-wider text-sky-300 uppercase">
-              Autonomous EOC Dispatch · &lt; 1.5s Decision Latency
-            </span>
-          </motion.div>
-
           {/* Main Display Headline */}
           <motion.h1
             initial={{ opacity: 0, y: 18 }}
@@ -106,7 +93,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onLaunchEOC }) => {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: 0.45 }}
           onClick={() => {
-            const el = document.getElementById('comparison');
+            const el = document.getElementById('architecture');
             if (el) el.scrollIntoView({ behavior: 'smooth' });
           }}
           className="hidden md:flex flex-col items-center gap-1.5 text-zinc-400 hover:text-sky-400 transition-colors cursor-pointer pb-1"

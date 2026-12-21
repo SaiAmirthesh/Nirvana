@@ -4,21 +4,15 @@ import { motion, useScroll, useSpring } from 'framer-motion';
 import { LandingScrollProvider } from './MotionPrimitives';
 import { LandingNavbar } from './LandingNavbar';
 import { HeroSection } from './HeroSection';
-import { ComparisonSection } from './ComparisonSection';
 import { ArchitectureSection } from './ArchitectureSection';
-import { GeospatialSection } from './GeospatialSection';
 import { RuleOfFiveSection } from './RuleOfFiveSection';
-import { TelemetrySection } from './TelemetrySection';
 import { ContactSection } from './ContactSection';
 
 const SECTION_NAV = [
   { id: 'overview', label: 'Overview' },
-  { id: 'comparison', label: 'Latency' },
-  { id: 'architecture', label: 'StateGraph' },
-  { id: 'geospatial', label: 'Geospatial' },
+  { id: 'architecture', label: '6 Nodes' },
   { id: 'rule-of-five', label: 'Rule of 5' },
-  { id: 'telemetry', label: '2Hz SSE' },
-  { id: 'contact', label: 'Open Source' },
+  { id: 'contact', label: 'Repository' },
 ];
 
 export const LandingPage: React.FC = () => {
@@ -45,7 +39,7 @@ export const LandingPage: React.FC = () => {
           }
         }
       },
-      { root: container, threshold: 0.55 }
+      { root: container, threshold: 0.2 }
     );
 
     SECTION_NAV.forEach(({ id }) => {
@@ -65,12 +59,12 @@ export const LandingPage: React.FC = () => {
     <LandingScrollProvider scrollContainerRef={scrollContainerRef}>
       <div
         ref={scrollContainerRef}
-        className="h-screen w-full overflow-y-scroll snap-y snap-mandatory scroll-smooth bg-[#07080c] text-zinc-100 selection:bg-sky-500/30 selection:text-sky-200 overflow-x-hidden relative"
+        className="h-screen w-full overflow-y-scroll snap-y snap-proximity scroll-smooth bg-[#07080c] text-slate-100 selection:bg-sky-500/30 selection:text-sky-200 overflow-x-hidden relative"
       >
-        {/* 1. Spring-Smoothed Scroll Progress Bar */}
+        {/* 1. Spring-Smoothed Blue & Silver Scroll Progress Bar */}
         <div className="fixed top-0 left-0 right-0 h-[3px] bg-zinc-950/80 z-50 pointer-events-none">
           <motion.div
-            className="h-full origin-left bg-gradient-to-r from-sky-400 via-emerald-400 to-sky-300 shadow-[0_0_12px_rgba(56,189,248,0.9)]"
+            className="h-full origin-left bg-gradient-to-r from-sky-500 via-slate-200 to-blue-400 shadow-[0_0_12px_rgba(56,189,248,0.9)]"
             style={{ scaleX: smoothProgress }}
           />
         </div>
@@ -96,7 +90,7 @@ export const LandingPage: React.FC = () => {
                   className={`text-[10px] font-mono tracking-wider uppercase transition-all duration-200 ${
                     isActive
                       ? 'opacity-100 text-sky-400 translate-x-0'
-                      : 'opacity-0 group-hover:opacity-90 text-zinc-400 translate-x-1 group-hover:translate-x-0'
+                      : 'opacity-0 group-hover:opacity-90 text-slate-400 translate-x-1 group-hover:translate-x-0'
                   }`}
                 >
                   {item.label}
@@ -105,7 +99,7 @@ export const LandingPage: React.FC = () => {
                   className={`block rounded-full transition-all duration-300 ${
                     isActive
                       ? 'w-2.5 h-2.5 bg-sky-400 shadow-[0_0_10px_rgba(56,189,248,0.9)]'
-                      : 'w-1.5 h-1.5 bg-zinc-600 group-hover:bg-zinc-300'
+                      : 'w-1.5 h-1.5 bg-slate-600 group-hover:bg-slate-300'
                   }`}
                 />
               </button>
@@ -113,25 +107,16 @@ export const LandingPage: React.FC = () => {
           })}
         </nav>
 
-        {/* Page 1: Full-Screen Hero Section */}
+        {/* Page 1: Full-Screen Video Hero Section */}
         <HeroSection onLaunchEOC={() => navigate('/login')} />
 
-        {/* Page 2: Operational Breakdown (Why Legacy CAD Fails) */}
-        <ComparisonSection />
-
-        {/* Page 3: 6-Node LangGraph StateGraph Architecture */}
+        {/* Page 2: 6-Node LangGraph StateGraph (Left Text, Right 3D Graph) */}
         <ArchitectureSection />
 
-        {/* Page 4: Geospatial Routing & Euclidean Trap Simulation */}
-        <GeospatialSection />
-
-        {/* Page 5: The Rule of 5 Focused Engineering Pillars */}
+        {/* Page 3: Rule of Five (Left 3D Pentagon, Right Sequential Rules) */}
         <RuleOfFiveSection />
 
-        {/* Page 6: 2Hz Telemetry Engine & Multi-Screen SSE Hub */}
-        <TelemetrySection />
-
-        {/* Page 7: Open Source Contact & GitHub Repository Section */}
+        {/* Page 4: Open Source Repository Section */}
         <ContactSection />
       </div>
     </LandingScrollProvider>

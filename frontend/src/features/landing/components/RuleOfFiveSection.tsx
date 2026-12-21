@@ -1,240 +1,164 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import { HudFrame, RevealBlock, StaggerGroup, StaggerItem } from './MotionPrimitives';
+import React, { useRef, useState } from 'react';
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
+import { Cpu, Layers, Globe, ShieldCheck, Radio } from 'lucide-react';
+import { RevealBlock, useLandingScroll } from './MotionPrimitives';
+import { ScultaModel3D } from './ScultaModel3D';
 
 const PILLARS_LIST = [
   {
     step: '01',
-    short: 'TRIAGE',
     title: 'Understand Emergency',
-    tech: 'Groq LPU Llama 3.3',
-    desc: 'Zod schemas extracting victims, hazards, and required gear in 280ms.',
-    angle: -90,
+    tech: 'Groq LPU · 280ms',
+    icon: Cpu,
+    desc: 'Zod schemas extract victims, hazards, and required gear from raw multimodal input.',
+    details: 'Transforms unstructured 911 audio or text into deterministic typed incident payloads in sub-second time.',
   },
   {
     step: '02',
-    short: 'PRUNE',
     title: 'Prune Candidate Fleet',
-    tech: 'Uber H3 Res-7 Hex',
-    desc: 'Sub-millisecond screening of 500 units down to top 5 candidates.',
-    angle: -18,
+    tech: 'Uber H3 · < 1ms',
+    icon: Layers,
+    desc: 'Hexagonal spatial indexing screens 500 fleet units down to the top 5 candidates.',
+    details: 'Resolution-7 H3 k-ring partitioning guarantees uniform neighbor distances across the entire city grid.',
   },
   {
     step: '03',
-    short: 'ROUTE',
     title: 'Calculate Real Roads',
-    tech: 'OSRM Routing Machine',
-    desc: 'Physical street maneuvers, siren factors, and turn-by-turn GeoJSON.',
-    angle: 54,
+    tech: 'OSRM · 35ms',
+    icon: Globe,
+    desc: 'Computes physical street maneuvers, bridge crossings, and turn-by-turn GeoJSON.',
+    details: 'Eliminates straight-line Euclidean traps by routing across actual drivable street topology.',
   },
   {
     step: '04',
-    short: 'DECIDE',
     title: 'Decision Scoring',
-    tech: 'Composite Scorer',
-    desc: '50% Capability + 35% ETA + 15% Speed locks primary and backup units.',
-    angle: 126,
+    tech: 'Utility Matrix · < 2ms',
+    icon: ShieldCheck,
+    desc: '50% Capability + 35% ETA + 15% Speed locks primary and backup apparatus.',
+    details: 'Pairs specialized equipment constraints with true travel time to prevent allocation mismatches.',
   },
   {
     step: '05',
-    short: 'PUSH',
-    title: 'Live 2Hz Telemetry',
-    tech: 'Server-Sent Events',
-    desc: 'Real-time GPS breadcrumbs, explainability stream, and auto-failover.',
-    angle: 198,
+    title: 'Commit & Stream',
+    tech: 'StateGraph · < 5ms',
+    icon: Radio,
+    desc: 'Atomically locks unit assignment with explainable thought traces and auto-failover.',
+    details: 'Pushes real-time dispatch state and mutual-aid fallbacks directly to command consoles.',
   },
 ];
 
-const CX = 240;
-const CY = 128;
-const R = 88;
-
 export const RuleOfFiveSection: React.FC = () => {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const scrollRoot = useLandingScroll();
   const [activeIdx, setActiveIdx] = useState(0);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    container: scrollRoot,
+    offset: ['start start', 'end end'],
+  });
+
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+    const idx = Math.min(PILLARS_LIST.length - 1, Math.max(0, Math.floor(latest * PILLARS_LIST.length)));
+    setActiveIdx(idx);
+  });
+
   const activePillar = PILLARS_LIST[activeIdx];
+  const ActiveIcon = activePillar.icon;
 
   return (
     <section
+      ref={sectionRef}
       id="rule-of-five"
-      className="w-screen h-screen snap-start snap-always shrink-0 flex flex-col justify-center border-0 bg-[#07080c] select-none overflow-hidden"
+      className="relative w-full h-[260vh] snap-start bg-[#08090f] select-none"
     >
-      <div className="max-w-7xl w-full mx-auto px-6 sm:px-12 flex flex-col lg:flex-row items-center justify-between gap-10">
-        {/* LEFT COLUMN: Interactive 5-Pillar Orbital Radar HUD */}
-        <RevealBlock direction="right" delay={0.08} className="w-full lg:w-1/2 flex items-center justify-center">
-          <HudFrame title="The Rule of 5 Architecture" badge="Closed-Loop Execution" accent="sky">
-            <svg viewBox="0 0 480 256" className="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="radarRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#0284c7" />
-                  <stop offset="50%" stopColor="#38bdf8" />
-                  <stop offset="100%" stopColor="#10b981" />
-                </linearGradient>
-                <filter id="radarGlow" x="-40%" y="-40%" width="180%" height="180%">
-                  <feGaussianBlur stdDeviation="3.5" result="blur" />
-                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                </filter>
-              </defs>
+      <div className="sticky top-0 h-screen w-full flex flex-col justify-center overflow-hidden">
+        <div className="w-full flex flex-col lg:flex-row items-center justify-between gap-8 pr-6 sm:pr-12 lg:pr-20">
+          {/* LEFT COLUMN: Partial 3D Pentagon cropped at left edge; each scroll brings a new node into view */}
+          <div className="w-full lg:w-[50%] flex items-center justify-start overflow-hidden">
+            <ScultaModel3D
+              modelPath="/nirvana_pentagon.glb"
+              mode="pentagon"
+              scrollProgress={scrollYProgress}
+              activeIndex={activeIdx}
+              className="h-[440px] sm:h-[580px]"
+            />
+          </div>
 
-              {/* Concentric Radar Rings */}
-              <circle cx={CX} cy={CY} r={R + 18} fill="none" stroke="#1e293b" strokeWidth="1" strokeDasharray="3 5" />
-              <circle cx={CX} cy={CY} r={R} fill="none" stroke="#1e293b" strokeWidth="1.5" />
-              <circle cx={CX} cy={CY} r={52} fill="none" stroke="#0f172a" strokeWidth="1.5" />
-
-              {/* Rotating Pentagon Orbit */}
-              <polygon
-                points={PILLARS_LIST.map((p) => {
-                  const rad = (p.angle * Math.PI) / 180;
-                  return `${CX + R * Math.cos(rad)},${CY + R * Math.sin(rad)}`;
-                }).join(' ')}
-                fill="none"
-                stroke="url(#radarRingGrad)"
-                strokeWidth="1.8"
-                opacity="0.55"
-              >
-                <animateTransform
-                  attributeName="transform"
-                  type="rotate"
-                  from={`0 ${CX} ${CY}`}
-                  to={`360 ${CX} ${CY}`}
-                  dur="28s"
-                  repeatCount="indefinite"
-                />
-              </polygon>
-
-              {/* Spokes from Core to Nodes */}
-              {PILLARS_LIST.map((p, idx) => {
-                const rad = (p.angle * Math.PI) / 180;
-                const nx = CX + R * Math.cos(rad);
-                const ny = CY + R * Math.sin(rad);
-                const isSelected = activeIdx === idx;
-                return (
-                  <line
-                    key={p.step}
-                    x1={CX}
-                    y1={CY}
-                    x2={nx}
-                    y2={ny}
-                    stroke={isSelected ? '#38bdf8' : '#1e293b'}
-                    strokeWidth={isSelected ? 2 : 1}
-                    strokeDasharray={isSelected ? undefined : '3 3'}
-                  />
-                );
-              })}
-
-              {/* Central Core */}
-              <circle cx={CX} cy={CY} r="30" fill="#082f49" stroke="#38bdf8" strokeWidth="1.8" />
-              <text x={CX} y={CY - 3} fill="#ffffff" fontSize="9.5" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
-                NIRVANA
-              </text>
-              <text x={CX} y={CY + 10} fill="#7dd3fc" fontSize="7.5" textAnchor="middle" fontFamily="monospace">
-                STAGE {activePillar.step}
-              </text>
-
-              {/* 5 Interactive Orbital Nodes */}
-              {PILLARS_LIST.map((p, idx) => {
-                const rad = (p.angle * Math.PI) / 180;
-                const nx = CX + R * Math.cos(rad);
-                const ny = CY + R * Math.sin(rad);
-                const isSelected = activeIdx === idx;
-                const isLast = idx === 4;
-                const accent = isLast ? '#10b981' : '#38bdf8';
-
-                return (
-                  <g
-                    key={p.step}
-                    transform={`translate(${nx}, ${ny})`}
-                    onClick={() => setActiveIdx(idx)}
-                    onMouseEnter={() => setActiveIdx(idx)}
-                    className="cursor-pointer"
-                  >
-                    {isSelected && (
-                      <motion.circle
-                        r="26"
-                        fill="none"
-                        stroke={accent}
-                        strokeWidth="1.5"
-                        initial={{ scale: 0.85, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 0.85 }}
-                        transition={{ duration: 0.25 }}
-                      />
-                    )}
-                    <circle
-                      r="21"
-                      fill={isSelected ? (isLast ? '#064e3b' : '#0c4a6e') : '#0f172a'}
-                      stroke={accent}
-                      strokeWidth={isSelected ? 2.2 : 1.4}
-                      filter={isSelected ? 'url(#radarGlow)' : undefined}
-                    />
-                    <text y="-2" fill={accent} fontSize="7.5" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
-                      {p.step}
-                    </text>
-                    <text y="8" fill="#f8fafc" fontSize="7.5" fontWeight="bold" textAnchor="middle" fontFamily="monospace">
-                      {p.short}
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
-
-            <div className="mt-3 rounded-lg bg-zinc-900/80 border border-zinc-800/80 px-3 py-2 flex items-center justify-between gap-2">
-              <span className="text-[10px] font-mono font-bold text-sky-400">
-                {activePillar.step} // {activePillar.title}
+          {/* RIGHT COLUMN: Single Active Rule Focus (updates as you scroll) */}
+          <div className="w-full lg:w-[46%] px-6 sm:px-12 lg:px-0 flex flex-col justify-center text-left">
+            <RevealBlock direction="up" delay={0}>
+              <span className="text-xs font-mono tracking-widest text-sky-400 uppercase">
+                THE RULE OF 5
               </span>
-              <span className="text-[10px] font-mono text-emerald-400">{activePillar.tech}</span>
-            </div>
-          </HudFrame>
-        </RevealBlock>
+            </RevealBlock>
 
-        {/* RIGHT COLUMN: Five Pillars Detailed Descriptions */}
-        <div className="w-full lg:w-1/2 flex flex-col justify-center text-left">
-          <RevealBlock direction="up" delay={0}>
-            <span className="text-xs font-mono tracking-widest text-sky-400 uppercase">
-              DESIGN PHILOSOPHY
-            </span>
-          </RevealBlock>
-          <RevealBlock direction="up" delay={0.07}>
-            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white mt-1.5 leading-tight">
-              The Rule of 5: Five Focused Steps Executed Flawlessly
-            </h2>
-          </RevealBlock>
-          <RevealBlock direction="up" delay={0.14}>
-            <p className="text-xs sm:text-sm text-zinc-400 mt-2 leading-relaxed max-w-xl">
-              NIRVANA rejects bloated monolithic systems in favor of 5 mathematical, atomic stages executed with absolute determinism.
-            </p>
-          </RevealBlock>
-
-          <StaggerGroup className="flex flex-col gap-2 mt-5">
-            {PILLARS_LIST.map((pillar, idx) => {
-              const isSelected = activeIdx === idx;
-              return (
-                <StaggerItem key={pillar.step}>
+            {/* Step Selector Pills */}
+            <div className="flex items-center gap-2 mt-4 mb-5">
+              {PILLARS_LIST.map((pillar, idx) => {
+                const isActive = idx === activeIdx;
+                return (
                   <button
+                    key={pillar.step}
                     type="button"
                     onClick={() => setActiveIdx(idx)}
-                    onMouseEnter={() => setActiveIdx(idx)}
-                    className={`w-full text-left p-2.5 rounded-xl flex items-center justify-between gap-4 transition-all duration-200 cursor-pointer border ${
-                      isSelected
-                        ? 'bg-sky-950/35 border-sky-500/40'
-                        : 'bg-zinc-900/40 border-zinc-800/60 hover:bg-zinc-900/70'
+                    className={`h-8 px-2.5 rounded-lg font-mono text-xs font-bold transition-all duration-300 cursor-pointer border ${
+                      isActive
+                        ? 'bg-sky-500 text-white border-sky-400 shadow-[0_0_16px_rgba(56,189,248,0.45)]'
+                        : 'bg-zinc-900/60 text-slate-400 border-slate-800 hover:text-slate-200'
                     }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="text-xs font-mono font-bold text-sky-400 bg-sky-950/70 px-2 py-0.5 rounded shrink-0">
-                        {pillar.step}
-                      </span>
-                      <div className="min-w-0">
-                        <h4 className="text-xs font-bold text-white leading-none">{pillar.title}</h4>
-                        <p className="text-[11px] text-zinc-400 mt-1 truncate">{pillar.desc}</p>
-                      </div>
-                    </div>
-                    <span className="text-[10px] font-mono text-zinc-300 bg-zinc-950/90 border border-zinc-800 px-2 py-1 rounded shrink-0">
-                      {pillar.tech}
-                    </span>
+                    {pillar.step}
                   </button>
-                </StaggerItem>
-              );
-            })}
-          </StaggerGroup>
+                );
+              })}
+            </div>
+
+            {/* Active Rule Single Card */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activePillar.step}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -14 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                className="min-h-[230px] flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="p-2.5 rounded-xl bg-sky-950/60 border border-sky-500/30 text-sky-400">
+                      <ActiveIcon className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2.5">
+                        <span className="text-xs font-mono font-bold text-sky-400">
+                          RULE {activePillar.step} / 05
+                        </span>
+                        <span className="text-[11px] font-mono text-slate-300 bg-slate-800/80 px-2 py-0.5 rounded">
+                          {activePillar.tech}
+                        </span>
+                      </div>
+                      <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white mt-0.5">
+                        {activePillar.title}
+                      </h2>
+                    </div>
+                  </div>
+
+                  <p className="text-sm sm:text-base text-slate-200 leading-relaxed mt-3">
+                    {activePillar.desc}
+                  </p>
+                  <p className="text-xs sm:text-sm text-slate-400 leading-relaxed mt-2">
+                    {activePillar.details}
+                  </p>
+                </div>
+
+                <div className="mt-6 inline-flex items-center gap-2 self-start rounded-lg bg-zinc-900/80 border border-slate-800 px-3 py-2 text-[11px] font-mono text-sky-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
+                  <span>PENTAGON ROTATION: {activeIdx * 72}° LOCKED</span>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
       </div>
     </section>

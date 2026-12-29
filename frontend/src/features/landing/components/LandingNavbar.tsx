@@ -35,37 +35,37 @@ export const LandingNavbar: React.FC = () => {
         </div>
 
         {/* Clean, Focused Navigation Links */}
-        <nav className="hidden md:flex items-center gap-8 text-xs text-zinc-400 font-medium">
+        <nav className="hidden md:flex items-center gap-8 text-xs text-slate-400 font-medium">
           <button
             onClick={() => scrollTo('overview')}
-            className="hover:text-zinc-100 transition-colors cursor-pointer"
+            className="hover:text-sky-300 transition-colors cursor-pointer"
           >
             Overview
           </button>
           <button
             onClick={() => scrollTo('architecture')}
-            className="hover:text-zinc-100 transition-colors cursor-pointer"
+            className="hover:text-sky-300 transition-colors cursor-pointer"
           >
-            Architecture
+            6 Nodes
           </button>
           <button
             onClick={() => scrollTo('rule-of-five')}
-            className="hover:text-zinc-100 transition-colors cursor-pointer"
+            className="hover:text-sky-300 transition-colors cursor-pointer"
           >
-            Philosophy
+            Rule of 5
           </button>
           <button
-            onClick={() => scrollTo('benchmarks-part1')}
-            className="hover:text-zinc-100 transition-colors cursor-pointer"
+            onClick={() => scrollTo('contact')}
+            className="hover:text-sky-300 transition-colors cursor-pointer"
           >
-            Scenario
+            Repository
           </button>
         </nav>
 
         {/* Action Button & GitHub Link */}
         <div className="flex items-center gap-3">
           <a
-            href="https://github.com/Jaaiwanth/Nirvana"
+            href="https://github.com/SaiAmirthesh/Nirvana"
             target="_blank"
             rel="noopener noreferrer"
             className="p-2 rounded-lg bg-zinc-900/60 hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors cursor-pointer"
